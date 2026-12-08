@@ -3,7 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>지리맨틀</title>
+<title>지리맨틀 - 세계·한국 지리 도시 맞히기 게임</title>
+<meta name="description" content="매일 바뀌는 세계 도시와 우리나라 시·군을 거리, 방향, 유사도로 맞히는 꼬맨틀식 지리 게임. 정답을 맞히면 세계시민과 지리·한국지리 교과서 속 설명을 볼 수 있어요.">
+<meta name="keywords" content="지리맨틀, 지리 게임, 도시 맞히기, 꼬맨틀, 세계지리, 한국지리, 세계시민과 지리, 지리 수업">
+<meta property="og:type" content="website">
+<meta property="og:title" content="지리맨틀 - 세계·한국 지리 도시 맞히기 게임">
+<meta property="og:description" content="매일 바뀌는 정답 도시를 거리와 방향으로 찾아내는 지리 게임">
+<!--GSC-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
@@ -88,6 +94,24 @@ nav.tabs a{font-family:var(--display);font-size:20px;text-decoration:none;color:
 nav.tabs a[aria-current="page"]{color:var(--ink);background:var(--panel);border-color:var(--line)}
 nav.tabs a:hover{color:var(--accent)}
 nav.tabs a:focus-visible{outline:3px solid var(--warm)}
+#board h2{font-family:var(--display);font-weight:400;font-size:24px;margin:0 0 8px}
+.btab{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.btab td,.btab th{padding:7px 8px;border-bottom:1px solid var(--line);background:none;border-radius:0}
+.btab td:first-child{border-left:0;width:48px;font-family:var(--mono);font-weight:700;color:var(--ink)}
+.btab td:last-child{border-right:0}
+.btab tr.me td{background:color-mix(in srgb,var(--accent) 12%,var(--panel))}
+.medal1 td:first-child{color:var(--hot)}
+.nickf{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.nickf input{flex:1;min-width:140px;font:inherit;padding:8px 12px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.small{font-size:13px;color:var(--muted)}
+.del{font-size:12px;padding:2px 8px;border-width:1px}
+[hidden]{display:none!important}
+.stack{display:flex;flex-direction:column;gap:16px}
+.said{display:block;font-size:13px;color:var(--muted);margin-top:2px;word-break:break-word}
+.said::before{content:"“"}.said::after{content:"”"}
+.adm-ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.adm-ctl select{font:inherit;padding:6px 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.adm-act{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
 @media (max-width:520px){
   h1{font-size:36px}
   .meta{text-align:left}
@@ -104,7 +128,12 @@ nav.tabs a:focus-visible{outline:3px solid var(--warm)}
     <h1>지리맨틀<small id="sub">오늘의 도시를 거리와 방향으로 찾아내는 세계 도시 맞히기</small></h1>
     <div class="meta" id="meta"></div>
   </header>
-  <nav class="tabs" aria-label="게임 선택"><a href="#world" id="tab-world">세계</a><a href="#korea" id="tab-korea">한국</a></nav>
+  <nav class="tabs" aria-label="게임 선택"><a href="#world" id="tab-world">세계</a><a href="#korea" id="tab-korea">한국</a><a href="#admin" id="tab-admin" hidden>관리자</a></nav>
+  <section class="panel" id="adminPage" hidden>
+    <h2 style="font-family:var(--display);font-weight:400;font-size:26px;margin:0 0 6px">관리자 페이지</h2>
+    <div id="adminBody" class="small">불러오는 중이에요.</div>
+  </section>
+  <div id="gameArea" class="stack">
 
   <section class="panel rules" id="rules"></section>
 
@@ -129,6 +158,11 @@ nav.tabs a:focus-visible{outline:3px solid var(--warm)}
 
   <section class="panel win" id="win" hidden></section>
 
+  <section class="panel" id="board" aria-live="polite">
+    <h2 id="boardTitle">오늘 맞힌 사람</h2>
+    <div id="boardBody" class="small">순위표를 불러오는 중이에요.</div>
+  </section>
+
   <section class="panel">
     <div id="latestWrap"></div>
     <div class="sec" id="cnt"></div>
@@ -144,6 +178,7 @@ nav.tabs a:focus-visible{outline:3px solid var(--warm)}
     <p id="foot"></p>
     <p>좌표는 OpenStreetMap 기준 위치, 거리는 지구를 반지름 6,371km 구로 보고 계산한 대권 거리입니다. 방향은 추측한 곳에서 정답 쪽으로 출발하는 방위를 8방위 중 가장 가까운 쪽 화살표로 보여 줘요.</p>
   </footer>
+  </div>
 </div>
 
 <script>
@@ -277,6 +312,7 @@ function render(newest){
       <p>${esc(ans.n)}${ans.e?` (${esc(ans.e)})`:''} · ${esc(ans.c)} · ${ans.k} · 위도 ${ans.la.toFixed(2)}°, 경도 ${ans.lo.toFixed(2)}°</p>
       <div class="desc"><span class="dlab">${ans.tb?'교과서에서는':'더 알아보기'}</span>${esc(ans.d||'')}</div>
       <p>${state.gaveUp?`${n}번 추측하고 포기했어요.`:`<b>${n}번</b> 만에 맞혔어요${state.hints?` (힌트 ${state.hints}개 사용)`:''}.`}</p>
+      ${state.gaveUp?'':'<div id="nickArea"></div>'}
       <p>내일 자정에 새 ${MODE==="world"?"도시가":"지역이"} 나와요.</p>
       <button type="button" class="ghost" id="share">결과 복사하기</button> <span id="cp" class="msg"></span>`;
     document.getElementById('share').onclick=async()=>{
@@ -284,10 +320,11 @@ function render(newest){
       try{await navigator.clipboard.writeText(t);document.getElementById('cp').textContent='복사했어요';}
       catch(e){document.getElementById('cp').textContent=t;}
     };
+    renderNick();
   } else w.hidden=true;
 }
 function say(t,err){const m=document.getElementById('msg');m.textContent=t;m.className='msg'+(err?' err':'');}
-function rollover(){ if((CFG[MODE].prefix+dateKey())!==key){ setup(); render(); say('날짜가 바뀌어 새 문제가 시작됐어요.'); return true;} return false; }
+function rollover(){ if((CFG[MODE].prefix+dateKey())!==key){ setup(); render(); renderBoard(); say('날짜가 바뀌어 새 문제가 시작됐어요.'); return true;} return false; }
 
 document.getElementById('f').addEventListener('submit',e=>{
   e.preventDefault();
@@ -304,7 +341,7 @@ document.getElementById('f').addEventListener('submit',e=>{
   }
   if(state.guesses.includes(c.n)){ say(`${c.n}은(는) 이미 추측했어요.`,true); render(c.n); inp.select(); return; }
   state.guesses.push(c.n);
-  if(c===ans) state.done=true;
+  if(c===ans){ state.done=true; state.solvedAt=Date.now(); if(SHEETS) api('solve',{n:state.guesses.length,h:state.hints||0}).catch(()=>{}); }
   save(); say(c===ans?'':`${c.n}: 정답과 가까운 순서로 ${ranks[c.n]}위`); render(c.n);
   inp.value=''; if(!state.done) inp.focus();
 });
@@ -396,6 +433,140 @@ rs.onclick=()=>{
   try{localStorage.removeItem(key);}catch(e){}
   setup(); render(); say('오늘 기록을 지웠어요. 처음부터 다시 해 보세요.'); document.getElementById('g').focus();
 };
+// ---- 오늘 맞힌 사람 (공유 순위표) ----
+const API_URL='https://script.google.com/macros/s/AKfycbw7BT1UHtiHvjkaW1k2gCa_UCn0pd47gB9OUL7sur4WCUpT5PoQ1cOaZzjoz0hFc2cq/exec'; const SHEETS=/^https:\/\/script\.google\.com\//.test(API_URL);
+let sheetCache={}, CID='';
+let DB=null, USER=null, myId=null, isOwner=false, boardDocs=[], boardStatus='loading', nickMsg='', editingNick=false;
+const dayKey=()=>MODE+'-'+dateKey();
+function todayEntries(){
+  if(SHEETS) return (sheetCache[dayKey()]||[]).map(x=>({...x}));
+  const k=dayKey(), out=[];
+  boardDocs.forEach(d=>{ const e=d.data&&d.data.e&&d.data.e[k]; if(e&&typeof e.nick==='string'&&typeof e.at==='number') out.push({uid:d.id,...e}); });
+  return out.sort((a,b)=>a.at-b.at);
+}
+function hhmm(ms){const k=new Date(ms+9*3600e3);return String(k.getUTCHours()).padStart(2,'0')+':'+String(k.getUTCMinutes()).padStart(2,'0')+':'+String(k.getUTCSeconds()).padStart(2,'0');}
+function renderBoard(){
+  document.getElementById('boardTitle').textContent=`오늘 맞힌 사람 · ${CFG[MODE].title}`;
+  const body=document.getElementById('boardBody');
+  if(boardStatus==='off'){ body.className='small'; body.textContent='순위표는 Claude에 로그인해서 이 페이지를 열었을 때만 보여요. (HTML 파일로 열면 순위표 없이 게임만 할 수 있어요.)'; return; }
+  if(boardStatus==='loading'){ body.className='small'; body.textContent='순위표를 불러오는 중이에요.'; return; }
+  if(boardStatus==='slow'){ body.className='small'; body.textContent='순위표를 불러오는 데 시간이 걸리고 있어요. 게임은 그대로 할 수 있어요.'; return; }
+  if(boardStatus==='err'){ body.className='small'; body.textContent='순위표를 불러오지 못했어요. 게임은 그대로 할 수 있어요.'; return; }
+  const list=todayEntries();
+  if(!list.length){ body.className='small'; body.textContent='아직 오늘 정답을 맞힌 사람이 없어요. 첫 번째 주인공이 되어 보세요!'; return; }
+  body.className='';
+  const tbl=document.createElement('table'); tbl.className='btab';
+  tbl.innerHTML='<thead><tr><th>순위</th><th>닉네임 · 오늘의 한 마디</th><th class="r">추측</th><th class="r">맞힌 시각</th></tr></thead>';
+  const tb=document.createElement('tbody');
+  list.forEach((e,i)=>{
+    const tr=document.createElement('tr'); if(e.uid===myId) tr.className='me'; if(i===0) tr.classList.add('medal1');
+    const cells=[`${i+1}등`, e.nick+(e.uid===myId?' (나)':''), `${e.n||'-'}번${e.h?` · 힌트 ${e.h}`:''}`, hhmm(e.at)];
+    cells.forEach((v,j)=>{const td=document.createElement('td'); td.textContent=v; if(j>=2) td.className='r num';
+      if(j===1&&e.m){const s=document.createElement('span'); s.className='said'; s.textContent=e.m; td.appendChild(s);} tr.appendChild(td);});
+    tb.appendChild(tr);
+  });
+  tbl.appendChild(tb); body.innerHTML=''; body.appendChild(tbl);
+}
+function myEntry(){ return todayEntries().find(e=>e.uid===myId); }
+function renderNick(){
+  const el=document.getElementById('nickArea'); if(!el) return;
+  if(boardStatus==='off'||!myId){ el.innerHTML='<p class="small">순위표 등록은 Claude에 로그인해서 이 페이지를 열었을 때만 할 수 있어요.</p>'; return; }
+  if(boardStatus!=='ok'){ el.innerHTML='<p class="small">순위표를 불러오면 닉네임을 등록할 수 있어요.</p>'; return; }
+  const list=todayEntries(), mine=myEntry();
+  if(mine&&!editingNick){
+    el.innerHTML=`<p>오늘의 순위표에 <b>${list.findIndex(e=>e.uid===myId)+1}등</b>으로 올라갔어요. 닉네임: <b id="myNick"></b><span class="said" id="mySaid"></span> <button type="button" class="ghost del" id="editNick">닉네임·한 마디 바꾸기</button></p>`;
+    document.getElementById('myNick').textContent=mine.nick;
+    const ms=document.getElementById('mySaid'); if(mine.m) ms.textContent=mine.m; else ms.remove();
+    document.getElementById('editNick').onclick=()=>{editingNick=true;renderNick();};
+    return;
+  }
+  let saved=''; try{saved=localStorage.getItem('geomantle-nick')||'';}catch(e){}
+  el.innerHTML=`<label for="nick" class="dlab">${mine?'새 닉네임':'순위표에 올릴 닉네임 (먼저 맞힌 순서로 순위가 매겨져요)'}</label>
+    <form class="nickf" id="nickf"><input id="nick" maxlength="12" placeholder="닉네임 (12자 이내)" autocomplete="off" style="flex:0 1 180px"><input id="said" maxlength="40" placeholder="오늘의 한 마디 (선택, 40자 이내)" autocomplete="off" aria-label="오늘의 한 마디"><button type="submit">${mine?'바꾸기':'등록하기'}</button></form>
+    <p class="msg ${nickMsg.startsWith('!')?'err':''}" id="nickMsg"></p>`;
+  const ni=document.getElementById('nick'); ni.value=mine?mine.nick:saved;
+  const si=document.getElementById('said'); si.value=mine&&mine.m?mine.m:'';
+  document.getElementById('nickMsg').textContent=nickMsg.replace(/^!/,'');
+  document.getElementById('nickf').onsubmit=async ev=>{
+    ev.preventDefault();
+    const nick=ni.value.replace(/\s+/g,' ').trim();
+    if(!nick){ nickMsg='!닉네임을 입력해 주세요.'; renderNick(); return; }
+    ev.submitter&&(ev.submitter.disabled=true);
+    try{ await saveEntry(nick, si.value.replace(/\s+/g,' ').trim().slice(0,40)); nickMsg=''; editingNick=false; try{localStorage.setItem('geomantle-nick',nick);}catch(e){} }
+    catch(err){ nickMsg=SHEETS?'!등록하지 못했어요. 인터넷 연결을 확인하고 잠시 후 다시 시도해 주세요.':'!등록하지 못했어요. 이 페이지를 보기 전용으로 공유받았다면 선생님께 알려 주세요.'; }
+    renderNick();
+  };
+}
+async function saveEntry(nick,msg){
+  if(SHEETS){ const r=await api('add',{nick,msg,n:state.guesses.length,h:state.hints||0}); if(!r||!r.ok) throw new Error('add'); return; }
+  const ref=DB.collection('winners').doc(myId);
+  const s=await ref.get();
+  const cur=s.exists?s.data():{};
+  const e={...((cur&&cur.e)||{})};
+  const cut=new Date(Date.now()+9*3600e3-14*864e5).toISOString().slice(0,10);
+  Object.keys(e).forEach(k=>{ if(k.slice(-10)<cut) delete e[k]; });
+  const k=dayKey(), prev=e[k];
+  e[k]={nick, m:msg||'', at:(prev&&prev.at)||state.solvedAt||Date.now(), n:(prev&&prev.n)||state.guesses.length, h:(prev&&prev.h!=null)?prev.h:(state.hints||0)};
+  await ref.set({e});
+}
+async function editOther(uid,k,fn){
+  const ref=DB.collection('winners').doc(uid); const s=await ref.get(); if(!s.exists) return;
+  const e={...((s.data()&&s.data().e)||{})}; if(!e[k]) return; fn(e,k); await ref.set({e});
+}
+let admMode='world', admDate='', admMsg='';
+function renderAdmin(){
+  const body=document.getElementById('adminBody');
+  if(SHEETS){ body.textContent='이 주소(GitHub 버전)의 순위표는 선생님의 구글 시트에서 관리해요. 시트에서 행을 지우면 순위표에서 사라지고, 한 마디 칸을 비우면 한 마디만 지워져요.'; return; }
+  if(boardStatus==='off'){ body.textContent='관리자 페이지는 Claude에 로그인해서 이 페이지를 열었을 때만 쓸 수 있어요.'; return; }
+  if(boardStatus!=='ok'){ body.textContent='순위표를 불러오는 중이에요.'; return; }
+  if(!isOwner){ body.textContent='관리자(이 페이지를 만든 사람)만 볼 수 있는 화면이에요.'; return; }
+  const dates=new Set([dateKey()]);
+  boardDocs.forEach(d=>Object.keys((d.data&&d.data.e)||{}).forEach(k=>dates.add(k.slice(-10))));
+  const ds=[...dates].sort().reverse(); if(!admDate||!dates.has(admDate)) admDate=ds[0];
+  const key=admMode+'-'+admDate, list=[];
+  boardDocs.forEach(d=>{const e=d.data&&d.data.e&&d.data.e[key]; if(e&&typeof e.at==='number') list.push({uid:d.id,...e});});
+  list.sort((a,b)=>a.at-b.at);
+  body.className=''; body.innerHTML=`<p class="small">학생들이 올린 닉네임과 한 마디를 관리해요. 삭제하면 그 학생의 해당 날짜 기록이 순위표에서 사라지고, 아래 등수가 한 칸씩 올라가요.</p>
+    <div class="adm-ctl"><label for="admMode">게임</label><select id="admMode"><option value="world">세계</option><option value="korea">한국</option></select>
+    <label for="admDate">날짜</label><select id="admDate">${ds.map(d=>`<option value="${d}">${d}</option>`).join('')}</select>
+    <span class="msg" id="admMsg"></span></div><div id="admList"></div>`;
+  const ms=document.getElementById('admMode'), dsel=document.getElementById('admDate');
+  ms.value=admMode; dsel.value=admDate;
+  ms.onchange=()=>{admMode=ms.value; admMsg=''; renderAdmin();}; dsel.onchange=()=>{admDate=dsel.value; admMsg=''; renderAdmin();};
+  document.getElementById('admMsg').textContent=admMsg;
+  const box=document.getElementById('admList');
+  if(!list.length){ box.className='small'; box.textContent='이 날짜에 등록한 사람이 없어요.'; return; }
+  const tbl=document.createElement('table'); tbl.className='btab';
+  tbl.innerHTML='<thead><tr><th>순위</th><th>닉네임 · 한 마디</th><th class="r">맞힌 시각</th><th class="r">관리</th></tr></thead>';
+  const tb=document.createElement('tbody');
+  list.forEach((e,i)=>{
+    const tr=document.createElement('tr');
+    const td0=document.createElement('td'); td0.textContent=`${i+1}등`;
+    const td1=document.createElement('td'); td1.textContent=e.nick; if(e.m){const s=document.createElement('span'); s.className='said'; s.textContent=e.m; td1.appendChild(s);}
+    const td2=document.createElement('td'); td2.className='r num'; td2.textContent=hhmm(e.at);
+    const td3=document.createElement('td'); const act=document.createElement('div'); act.className='adm-act';
+    const mk=(label,fn,confirmText)=>{const b=document.createElement('button'); b.type='button'; b.className='ghost del'; b.textContent=label;
+      b.onclick=async()=>{ if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent=confirmText;setTimeout(()=>{b.dataset.c='';b.textContent=label;},4000);return;}
+        b.disabled=true; try{ await editOther(e.uid,key,fn); admMsg=`${e.nick}: ${label} 완료`; }catch(err){ admMsg='처리하지 못했어요. 다시 시도해 주세요.'; } renderAdmin(); };
+      return b;};
+    if(e.m) act.appendChild(mk('한 마디 지우기',(o,k)=>{o[k]={...o[k],m:''};},'한 번 더 누르면 지워요'));
+    act.appendChild(mk('기록 삭제',(o,k)=>{delete o[k];},'한 번 더 누르면 삭제'));
+    td3.appendChild(act);
+    [td0,td1,td2,td3].forEach(x=>tr.appendChild(x)); tb.appendChild(tr);
+  });
+  tbl.appendChild(tb); box.innerHTML=''; box.appendChild(tbl);
+}
+async function initBoard(){
+  try{ if(window.claude&&claude.use){ DB=await claude.use('db'); USER=await claude.use('user'); } }catch(e){ DB=null; }
+  if(!DB){ boardStatus='off'; renderBoard(); renderNick(); if(location.hash==='#admin') renderAdmin(); return; }
+  try{ if(USER){ myId=await USER.id(); isOwner=!!(await USER.isOwner()); } }catch(e){}
+  document.getElementById('tab-admin').hidden=!isOwner;
+  const timer=setTimeout(()=>{ if(boardStatus==='loading'){ boardStatus='slow'; renderBoard(); } },10000);
+  try{
+    DB.collection('winners').onSnapshot(snap=>{ clearTimeout(timer); boardDocs=snap.docs.map(d=>({id:d.id,data:d.data()})); boardStatus='ok'; renderBoard(); renderNick(); if(location.hash==='#admin') renderAdmin(); },
+      err=>{ clearTimeout(timer); boardStatus='err'; renderBoard(); renderNick(); });
+  }catch(e){ clearTimeout(timer); boardStatus='err'; renderBoard(); }
+}
 function loadMode(m){
   MODE=m; DATA=DATASETS[m]; cities=DATA.cities; byName={}; cities.forEach(c=>byName[c.n]=c);
   MAXD=m==='world'?Math.PI*R:DATA.maxd;
@@ -409,9 +580,37 @@ function loadMode(m){
   document.getElementById('empty').textContent=m==='world'?'아직 추측한 도시가 없어요. 아무 도시나 넣어서 시작해 보세요.':'아직 추측한 지역이 없어요. 아무 시·군이나 넣어서 시작해 보세요.';
   ['world','korea'].forEach(x=>{const a=document.getElementById('tab-'+x); if(x===m) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');});
 }
-function route(){ const m=location.hash==='#korea'?'korea':'world'; loadMode(m); setup(); render(state.guesses.at(-1)); }
+function route(){
+  const adm=location.hash==='#admin';
+  document.getElementById('adminPage').hidden=!adm; document.getElementById('gameArea').hidden=adm;
+  document.getElementById('tab-admin').toggleAttribute('aria-current',adm); if(adm) document.getElementById('tab-admin').setAttribute('aria-current','page');
+  if(adm){ ['world','korea'].forEach(x=>document.getElementById('tab-'+x).removeAttribute('aria-current')); renderAdmin(); return; }
+  const m=location.hash==='#korea'?'korea':'world'; loadMode(m); editingNick=false; nickMsg=''; setup(); render(state.guesses.at(-1)); renderBoard(); }
 window.addEventListener('hashchange',route);
 route();
+async function api(action,params){
+  const q=new URLSearchParams({action,mode:MODE,date:dateKey(),cid:CID,...params});
+  const r=await fetch(API_URL+'?'+q.toString(),{method:'GET'}); const j=await r.json();
+  if(j&&j.ok&&Array.isArray(j.entries)) setSheet(MODE,j.entries);
+  return j;
+}
+function setSheet(mode,entries){
+  sheetCache[mode+'-'+dateKey()]=entries.filter(e=>e&&typeof e.nick==='string'&&typeof e.at==='number').map((e,i)=>({uid:e.me?CID:'r'+i,nick:e.nick,m:e.m||'',n:e.n,h:e.h,at:e.at}));
+  boardStatus='ok'; renderBoard(); renderNick();
+}
+let sheetTimer=null;
+function pollSheet(){
+  const k=dayKey(); const t0=setTimeout(()=>{ if(!sheetCache[k]&&boardStatus==='loading'){boardStatus='slow';renderBoard();} },10000);
+  api('list',{}).then(()=>clearTimeout(t0)).catch(()=>{ clearTimeout(t0); if(!sheetCache[k]){ boardStatus='err'; renderBoard(); renderNick(); } });
+}
+function initSheet(){
+  try{ CID=localStorage.getItem('geomantle-cid')||''; if(!CID){ CID='c'+Math.random().toString(36).slice(2)+Date.now().toString(36); localStorage.setItem('geomantle-cid',CID);} }catch(e){ CID='c'+Math.random().toString(36).slice(2); }
+  myId=CID; boardStatus='loading'; renderBoard(); pollSheet();
+  sheetTimer=setInterval(()=>{ if(!document.hidden && location.hash!=='#admin') pollSheet(); },30000);
+  window.addEventListener('hashchange',()=>{ if(location.hash!=='#admin') pollSheet(); });
+}
+if(SHEETS) initSheet(); else
+(function waitClaude(n){ if(window.claude&&window.claude.use) initBoard(); else if(n>0) setTimeout(()=>waitClaude(n-1),200); else { boardStatus='off'; renderBoard(); renderNick(); } })(25);
 </script>
 </body>
 </html>
